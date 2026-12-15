@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WEBSITE LOGIN</title>
+  </head>
+  <body
+    style="
+      background-color: #761414;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 50px;
+    "
+  >
+    <h1 style="color: #000000">LOGIN YOUR ACCOUNT</h1>
+    <form action="LOGINTOWEB.html" method="get">
+      <label style="color: #ffffff" for="username">Username:</label>
+      <input type="text" id="username" name="username" required />
+      <br /><br />
+      <label style="color: #ffffff" for="password">Password:</label>
+      <input type="password" id="password" name="password" required />
+      <br /><br />
+      <label style="color: #ffffff" for="email">Email:</label>
+      <input type="email" id="email" name="email" required />
+      <br /><br />
+      <input type="submit" value="Login" />
+      <input
+        type="button"
+        value="Forgot Password"
+        onclick="window.location.href = 'FORGET.html'"
+      />
+    </form>
+  </body>
+</html>

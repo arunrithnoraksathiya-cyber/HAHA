@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArchSpec 2026 — Complete HTML5 Semantic Web Architecture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <style>
+      /* ================= CSS VARIABLES & THEME SYSTEM ================= */
+      :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --accent-emerald: #10b981;
+        --accent-emerald-soft: #ecfdf5;
+        --accent-purple: #7c3aed;
+        --accent-amber: #f59e0b;
+
+        --bg-body: #f1f5f9;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f8fafc;
+        --bg-header: rgba(255, 255, 255, 0.9);
+        --text-main: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+
+        --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+        --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+        --shadow-glow: 0 8px 20px -4px rgba(37, 99, 235, 0.35);
+
+        --radius-xl: 20px;
+        --radius-lg: 14px;
+        --radius-md: 10px;
+      }
+
+      [data-theme="dark"] {
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-soft: rgba(59, 130, 246, 0.15);
+        --accent-emerald: #34d399;
+        --accent-emerald-soft: rgba(16, 185, 129, 0.15);
+
+        --bg-body: #090d16;
+        --bg-surface: #111827;
+        --bg-subtle: #1e293b;
+        --bg-header: rgba(17, 24, 39, 0.9);
+        --text-main: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-color: #1e293b;
+
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 10px 30px -5px rgba(0, 0, 0, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family:
+          "Plus Jakarta Sans",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        line-height: 1.65;
+        transition:
+          background-color 0.25s ease,
+          color 0.25s ease;
+      }
+
+      /* Screen Reader Skip Link & Keyboard Focus Outline */
+      .skip-link {
+        position: absolute;
+        top: -100px;
+        left: 1rem;
+        background: var(--primary);
+        color: #ffffff;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        z-index: 2000;
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+      }
+
+      /* ================= 1. GLOBAL STICKY HEADER ================= */
+      header {
+        background-color: var(--bg-header);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .header-inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0.85rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 800;
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      }
+
+      .nav-actions-wrap {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      nav[aria-label="Primary Navigation"] ul {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      nav[aria-label="Primary Navigation"] a {
+        text-decoration: none;
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.92rem;
+        transition: color 0.2s ease;
+      }
+
+      nav[aria-label="Primary Navigation"] a:hover {
+        color: var(--primary);
+      }
+
+      .header-buttons {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .btn-theme {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-subtle);
+        color: var(--text-main);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+      }
+
+      .btn-theme:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .btn-global-contact {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-hover)
+        );
+        color: #ffffff;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 999px;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: var(--shadow-glow);
+        transition: transform 0.15s ease;
+      }
+
+      .btn-global-contact:hover {
+        transform: translateY(-1px);
+      }
+
+      /* ================= HERO SECTION ================= */
+      .hero {
+        background: radial-gradient(circle at 85% 20%, #1e3a8a, #0f172a 70%);
+        color: #ffffff;
+        padding: 4rem 1.5rem;
+        border-bottom: 1px solid #1e293b;
+      }
+
+      .hero-container {
+        max-width: 1320px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(59, 130, 246, 0.2);
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        color: #93c5fd;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 1rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        margin-bottom: 1rem;
+      }
+
+      .hero p {
+        color: #cbd5e1;
+        font-size: 1.05rem;
+        max-width: 640px;
+        margin-bottom: 1.75rem;
+      }
+
+      .hero-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .hero-tag {
+        background-color: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 0.5rem 0.95rem;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .hero-tag i {
+        color: #38bdf8;
+      }
+
+      .hero-status-card {
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: var(--radius-xl);
+        padding: 1.75rem;
+      }
+
+      .hero-status-card h2 {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        margin-bottom: 1rem;
+      }
+
+      .deadline-box {
+        background: linear-gradient(
+          135deg,
+          rgba(37, 99, 235, 0.25),
+          rgba(124, 58, 237, 0.25)
+        );
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        border-radius: var(--radius-lg);
+        padding: 1.15rem;
+        margin-bottom: 1rem;
+      }
+
+      .deadline-box .big-time {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 0.25rem;
+      }
+
+      .deadline-box span {
+        font-size: 0.85rem;
+        color: #cbd5e1;
+      }
+
+      .live-timer {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        text-align: center;
+      }
+
+      .timer-unit {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 0.65rem 0.4rem;
+        border-radius: 10px;
+      }
+
+      .timer-unit strong {
+        display: block;
+        font-size: 1.2rem;
+        color: #38bdf8;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .timer-unit small {
+        font-size: 0.72rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+      }
+
+      /* ================= 2. MAIN WORKSPACE (ASIDE + MAIN) ================= */
+      .workspace {
+        max-width: 1320px;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 2.25rem;
+        align-items: start;
+      }
+
+      /* ================= CONTEXTUAL ASIDE NAVIGATION ================= */
+      aside {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-xl);
+        padding: 1.6rem;
+        position: sticky;
+        top: 5.5rem;
+        box-shadow: var(--shadow-md);
+      }
+
+      .aside-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .aside-top h2 {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--text-muted);
+      }
+
+      .progress-pill {
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+      }
+
+      .aside-nav ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .aside-nav a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.7rem 0.95rem;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background-color: var(--bg-subtle);
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+      }
+
+      .aside-nav a:hover,
+      .aside-nav a.active {
+        background-color: var(--primary-soft);
+        color: var(--primary);
+        border-color: rgba(37, 99, 235, 0.3);
+      }
+
+      .aside-nav a i {
+        font-size: 0.78rem;
+        opacity: 0.7;
+      }
+
+      .ux-callout {
+        background-color: var(--primary-soft);
+        border-left: 4px solid var(--primary);
+        padding: 0.95rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+      }
+
+      .ux-callout strong {
+        display: block;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+      }
+
+      /* ================= MAIN CONTENT STREAM ================= */
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 2.25rem;
+      }
+
+      article,
+      section.content-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-xl);
+        padding: 2.25rem;
+        box-shadow: var(--shadow-md);
+        scroll-margin-top: 5.5rem;
+      }
+
+      .badge-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--primary);
+        background-color: var(--primary-soft);
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        margin-bottom: 0.85rem;
+      }
+
+      article h2,
+      section.content-card h2 {
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.75rem;
+      }
+
+      article p,
+      .lead-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.1rem;
+      }
+
+      code {
+        font-family: "JetBrains Mono", monospace;
+        background-color: var(--bg-subtle);
+        color: var(--primary);
+        border: 1px solid var(--border-color);
+        padding: 0.12rem 0.45rem;
+        border-radius: 6px;
+        font-size: 0.86em;
+      }
+
+      /* Blueprint 4-Card Grid */
+      .blueprint-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1.1rem;
+        margin-top: 1.25rem;
+      }
+
+      .blueprint-item {
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .blueprint-item:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+      }
+
+      .blueprint-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background-color: var(--primary-soft);
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 1.1rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .blueprint-item h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+      }
+
+      .blueprint-item p {
+        font-size: 0.88rem;
+        margin-bottom: 0;
+      }
+
+      /* ================= FIGURE & INTERACTIVE DOM DIAGRAM ================= */
+      figure {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .diagram-stage {
+        background: linear-gradient(
+          135deg,
+          #1d4ed8 0%,
+          #2563eb 50%,
+          #0284c7 100%
+        );
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .diagram-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .diagram-header span {
+        font-weight: 700;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .dom-tree-visual {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.88rem;
+      }
+
+      .dom-node {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(6px);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .dom-split {
+        display: grid;
+        grid-template-columns: 0.38fr 0.62fr;
+        gap: 0.85rem;
+      }
+
+      .dom-main-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        background: rgba(15, 23, 42, 0.25);
+        padding: 0.85rem;
+        border-radius: 12px;
+        border: 1px dashed rgba(255, 255, 255, 0.4);
+      }
+
+      figcaption {
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 0.95rem 1.2rem;
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      figcaption i {
+        color: var(--primary);
+        font-size: 1.15rem;
+      }
+
+      /* ================= SCORE DISTRIBUTION (50% / 50%) ================= */
+      .score-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-top: 1.25rem;
+      }
+
+      .score-card {
+        border-radius: var(--radius-xl);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        border: 2px solid var(--primary);
+        background-color: var(--bg-subtle);
+      }
+
+      .score-card.green {
+        border-color: var(--accent-emerald);
+      }
+
+      .score-number {
+        font-size: 3rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+      }
+
+      .score-card.green .score-number {
+        color: var(--accent-emerald);
+      }
+
+      .score-card h3 {
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin-bottom: 0.4rem;
+      }
+
+      .score-card p {
+        font-size: 0.9rem;
+        margin-bottom: 0;
+      }
+
+      /* ================= INTERACTIVE CHECKLIST ================= */
+      .checklist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-top: 1.25rem;
+      }
+
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.85rem;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        padding: 1.1rem;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .check-item:hover {
+        border-color: var(--primary);
+      }
+
+      .check-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        accent-color: var(--primary);
+        cursor: pointer;
+      }
+
+      .check-item.checked {
+        background-color: var(--accent-emerald-soft);
+        border-color: var(--accent-emerald);
+      }
+
+      /* ================= CONTACT FORM ================= */
+      .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+      }
+
+      .field-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .field-box label {
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      .field-box input,
+      .field-box textarea {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+
+      .field-box input:focus,
+      .field-box textarea:focus {
+        border-color: var(--primary);
+        background-color: var(--bg-surface);
+      }
+
+      .field-box textarea {
+        min-height: 130px;
+        resize: vertical;
+      }
+
+      .form-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .btn-submit {
+        margin-left: auto;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #ffffff;
+        border: none;
+        border-radius: var(--radius-lg);
+        padding: 0.95rem 1.9rem;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        box-shadow: var(--shadow-glow);
+        transition: transform 0.15s ease;
+      }
+
+      .btn-submit:hover {
+        transform: translateY(-2px);
+      }
+
+      .toast-banner {
+        display: none;
+        align-items: center;
+        gap: 0.6rem;
+        background-color: var(--accent-emerald-soft);
+        color: var(--accent-emerald);
+        border: 1px solid var(--accent-emerald);
+        padding: 0.65rem 1rem;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      /* ================= 3. GLOBAL FOOTER ================= */
+      footer {
+        background-color: #090d16;
+        color: #94a3b8;
+        padding: 2.5rem 1.5rem;
+        margin-top: 3rem;
+        border-top: 1px solid #1e293b;
+      }
+
+      .footer-inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        font-size: 0.9rem;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 1.5rem;
+        list-style: none;
+      }
+
+      .footer-links a {
+        color: #cbd5e1;
+        text-decoration: none;
+      }
+
+      .footer-links a:hover {
+        color: #ffffff;
+      }
+
+      /* ================= RESPONSIVE ================= */
+      @media (max-width: 960px) {
+        .hero-container,
+        .workspace,
+        .score-grid,
+        .form-row-2,
+        .dom-split {
+          grid-template-columns: 1fr;
+        }
+
+        aside {
+          position: static;
+        }
+
+        nav[aria-label="Primary Navigation"] {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Screen Reader Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to Main Content</a>
+
+    <!-- 1. GLOBAL HEADER & NAVIGATION -->
+    <header>
+      <div class="header-inner">
+        <a href="#top" class="brand" aria-label="ArchSpec 2026 Home">
+          <span class="brand-badge" aria-hidden="true">
+            <i class="fa-solid fa-code"></i>
+          </span>
+          <span>ArchSpec<span style="color: var(--primary)">2026</span></span>
+        </a>
+
+        <div class="nav-actions-wrap">
+          <nav aria-label="Primary Navigation">
+            <ul>
+              <li><a href="#blueprint">Blueprint</a></li>
+              <li><a href="#article-1">Semantics</a></li>
+              <li><a href="#article-2">Media &amp; Figure</a></li>
+              <li><a href="#evaluation">Evaluation</a></li>
+              <li><a href="#checklist">Checklist</a></li>
+            </ul>
+          </nav>
+
+          <div class="header-buttons">
+            <button
+              type="button"
+              class="btn-theme"
+              id="themeToggle"
+              aria-label="Toggle Dark or Light Mode"
+              title="Switch Theme"
+            >
+              <i class="fa-solid fa-moon" id="themeIcon" aria-hidden="true"></i>
+            </button>
+
+            <a
+              href="#contact-section"
+              class="btn-global-contact"
+              style="text-decoration: none"
+            >
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              <span>Contact Form</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO ARCHITECTURE OVERVIEW -->
+    <div id="top" class="hero">
+      <div class="hero-container">
+        <div>
+          <span class="hero-eyebrow">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            Web Architecture UX/UI &amp; Layout Standards
+          </span>
+          <h1>HTML5 Semantic Layout Design</h1>
+          <p>
+            Mastering modern layout architecture using
+            <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>,
+            <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>,
+            <code>&lt;aside&gt;</code>, <code>&lt;figure&gt;</code>, and
+            interactive global contact systems.
+          </p>
+          <div class="hero-tags">
+            <span class="hero-tag"
+              ><i class="fa-solid fa-code" aria-hidden="true"></i> Clean
+              Semantic Markup</span
+            >
+            <span class="hero-tag"
+              ><i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+              Information Architecture</span
+            >
+            <span class="hero-tag"
+              ><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
+              Global Contact Integration</span
+            >
+          </div>
+        </div>
+
+        <div class="hero-status-card" aria-label="Project Timeline">
+          <h2>Project Deadline &amp; Defense</h2>
+          <div class="deadline-box">
+            <div class="big-time">2 Weeks After Release</div>
+            <span
+              >All code submissions and schedule bookings for your 50% code
+              defense must finish within 14 days.</span
+            >
+          </div>
+          <div class="live-timer" aria-live="off">
+            <div class="timer-unit">
+              <strong id="days">14</strong><small>Days</small>
+            </div>
+            <div class="timer-unit">
+              <strong id="hours">00</strong><small>Hours</small>
+            </div>
+            <div class="timer-unit">
+              <strong id="mins">00</strong><small>Mins</small>
+            </div>
+            <div class="timer-unit">
+              <strong id="secs">00</strong><small>Secs</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MAIN WORKSPACE (CONTEXTUAL ASIDE + MAIN CONTENT) -->
+    <div class="workspace">
+      <!-- CONTEXTUAL ASIDE NAVIGATION -->
+      <aside aria-label="Article Index">
+        <div class="aside-top">
+          <h2>Article Index</h2>
+          <span class="progress-pill" id="readProgress">0% Read</span>
+        </div>
+
+        <nav class="aside-nav" aria-label="Document Deep Links">
+          <ul>
+            <li>
+              <a href="#blueprint" class="active">
+                <span>#blueprint (Core)</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li>
+              <a href="#article-1">
+                <span>#article-1 (Semantics)</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li>
+              <a href="#article-2">
+                <span>#article-2 (Media)</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li>
+              <a href="#evaluation">
+                <span>#evaluation (50/50)</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li>
+              <a href="#checklist">
+                <span>#checklist (Rules)</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li>
+              <a href="#contact-section">
+                <span>#contact-section</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="ux-callout">
+          <strong
+            ><i class="fa-solid fa-universal-access" aria-hidden="true"></i> UX
+            &amp; A11y Advantage</strong
+          >
+          Aside navigation reduces cognitive load by keeping key sections
+          permanently accessible via natural Tab-key order.
+        </div>
+      </aside>
+
+      <!-- PRIMARY CONTENT STREAM -->
+      <main id="main-content">
+        <!-- SECTION 1: LAYOUT BLUEPRINT -->
+        <section
+          id="blueprint"
+          class="content-card"
+          aria-labelledby="heading-blueprint"
+        >
+          <span class="badge-chip"
+            ><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i>
+            Layout Blueprint</span
+          >
+          <h2 id="heading-blueprint">Core Semantic Structural Elements</h2>
+          <p class="lead-text">
+            Every production-ready HTML5 web page follows a clear semantic
+            hierarchy instead of generic <code>&lt;div&gt;</code> containers.
+          </p>
+
+          <div class="blueprint-grid">
+            <div class="blueprint-item">
+              <div class="blueprint-icon">
+                <i class="fa-solid fa-window-maximize" aria-hidden="true"></i>
+              </div>
+              <h3>Header &amp; Navigation</h3>
+              <p>
+                Defines global identity, primary nav links, and top-level site
+                actions.
+              </p>
+            </div>
+
+            <div class="blueprint-item">
+              <div class="blueprint-icon">
+                <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+              </div>
+              <h3>Articles &amp; Sections</h3>
+              <p>
+                Houses self-contained content blocks, topic groupings, figures,
+                and captions.
+              </p>
+            </div>
+
+            <div class="blueprint-item">
+              <div class="blueprint-icon">
+                <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+              </div>
+              <h3>Aside Navigation</h3>
+              <p>
+                Provides contextual index links pointing directly to each
+                primary article block.
+              </p>
+            </div>
+
+            <div class="blueprint-item">
+              <div class="blueprint-icon">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              </div>
+              <h3>Global Contact</h3>
+              <p>
+                Integrated interactive form equipped with styled email dispatch
+                buttons.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ARTICLE 1: SEMANTICS & ACCESSIBILITY -->
+        <article id="article-1" aria-labelledby="heading-article-1">
+          <span class="badge-chip"
+            ><i class="fa-solid fa-code" aria-hidden="true"></i> Article 1:
+            Semantics &amp; A11y</span
+          >
+          <h2 id="heading-article-1">
+            The Power of Semantic Markup &amp; Inclusive UX
+          </h2>
+          <p>
+            Using true HTML5 tags improves accessibility and search engine
+            readability. Browsers process <code>&lt;article&gt;</code> elements
+            as self-contained compositions intended for independent
+            distribution.
+          </p>
+          <p>
+            Visually impaired users rely on screen readers (<strong
+              >NVDA, VoiceOver</strong
+            >) that read HTML tags out loud. Semantic elements
+            (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>,
+            <code>&lt;main&gt;</code>) create instant audio landmarks and
+            natural keyboard Tab-navigation order.
+          </p>
+        </article>
+
+        <!-- ARTICLE 2: MEDIA ELEMENTS & FIGURE -->
+        <article id="article-2" aria-labelledby="heading-article-2">
+          <span class="badge-chip"
+            ><i class="fa-regular fa-image" aria-hidden="true"></i> Article 2:
+            Media Integration</span
+          >
+          <h2 id="heading-article-2">Embedding Figures &amp; Captions</h2>
+          <p>
+            Encapsulating visual diagrams inside
+            <code>&lt;figure&gt;</code> alongside a
+            <code>&lt;figcaption&gt;</code> establishes a clear semantic
+            relationship between visual content and explanatory text.
+          </p>
+
+          <figure>
+            <div
+              class="diagram-stage"
+              role="img"
+              aria-label="Visual wireframe showing HTML5 tree layout with header, aside navigation, main articles, and footer"
+            >
+              <div class="diagram-header">
+                <span
+                  ><i
+                    class="fa-solid fa-diagram-project"
+                    aria-hidden="true"
+                  ></i>
+                  [ Responsive Graphic Asset — HTML5 DOM Wireframe ]</span
+                >
+                <span style="font-size: 0.8rem; opacity: 0.85"
+                  >100% Semantic Landmarks</span
+                >
+              </div>
+
+              <div class="dom-tree-visual">
+                <div class="dom-node">
+                  <span
+                    >&lt;header&gt; Brand Logo + &lt;nav&gt; Global Menu</span
+                  >
+                  <span>Top Landmark</span>
+                </div>
+
+                <div class="dom-split">
+                  <div
+                    class="dom-node"
+                    style="
+                      flex-direction: column;
+                      align-items: flex-start;
+                      justify-content: center;
+                      gap: 0.4rem;
+                    "
+                  >
+                    <strong>&lt;aside&gt;</strong>
+                    <small>#article-1</small>
+                    <small>#article-2</small>
+                    <small>#contact-section</small>
+                  </div>
+
+                  <div class="dom-main-stack">
+                    <div class="dom-node">
+                      <span>&lt;main&gt; Primary Content Stream</span>
+                    </div>
+                    <div class="dom-node">
+                      <span>&lt;article id="article-1"&gt; Semantics</span>
+                    </div>
+                    <div class="dom-node">
+                      <span
+                        >&lt;article id="article-2"&gt; &lt;figure&gt; +
+                        &lt;figcaption&gt;</span
+                      >
+                    </div>
+                    <div class="dom-node">
+                      <span
+                        >&lt;section id="contact-section"&gt; &lt;form&gt;</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dom-node">
+                  <span>&lt;footer&gt; &copy;2026 Web Design Standards</span>
+                  <span>Bottom Landmark</span>
+                </div>
+              </div>
+            </div>
+
+            <figcaption>
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              <span
+                ><strong>Figure 1.1:</strong> Architectural overview of standard
+                HTML5 tree structures and semantic landmarks.</span
+              >
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- SECTION 3: SCORE DISTRIBUTION & EVALUATION -->
+        <section
+          id="evaluation"
+          class="content-card"
+          aria-labelledby="heading-eval"
+        >
+          <span class="badge-chip"
+            ><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Evaluation
+            &amp; Timeline</span
+          >
+          <h2 id="heading-eval">Score Distribution (100% Total)</h2>
+          <p class="lead-text">
+            Assessment is equally balanced between clean structural
+            implementation and live technical defense.
+          </p>
+
+          <div class="score-grid">
+            <div class="score-card">
+              <div class="score-number">50%</div>
+              <h3>HTML Structure</h3>
+              <p>Semantic elements, layout logic, &amp; clean markup.</p>
+            </div>
+
+            <div class="score-card green">
+              <div class="score-number">50%</div>
+              <h3>Code Defense</h3>
+              <p>Oral presentation &amp; answering technical Q&amp;A.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: INTERACTIVE SUMMARY CHECKLIST -->
+        <section
+          id="checklist"
+          class="content-card"
+          aria-labelledby="heading-checklist"
+        >
+          <span class="badge-chip"
+            ><i class="fa-solid fa-list-check" aria-hidden="true"></i> Summary
+            Checklist</span
+          >
+          <h2 id="heading-checklist">HTML5 Layout Implementation Rules</h2>
+          <p class="lead-text">
+            Click each rule below to verify your code before submitting for
+            production:
+          </p>
+
+          <div class="checklist-grid">
+            <label class="check-item">
+              <input
+                type="checkbox"
+                onchange="this.parentElement.classList.toggle('checked')"
+              />
+              <div>
+                <strong>Semantic Hierarchy</strong>
+                <p style="font-size: 0.85rem; margin: 0">
+                  Never replace structural semantic tags with generic divs when
+                  clear options exist.
+                </p>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input
+                type="checkbox"
+                onchange="this.parentElement.classList.toggle('checked')"
+              />
+              <div>
+                <strong>Aside Deep Links</strong>
+                <p style="font-size: 0.85rem; margin: 0">
+                  Utilize aside panels to host contextual table of contents
+                  pointing to internal articles.
+                </p>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input
+                type="checkbox"
+                onchange="this.parentElement.classList.toggle('checked')"
+              />
+              <div>
+                <strong>Functional Icons</strong>
+                <p style="font-size: 0.85rem; margin: 0">
+                  Combine interactive form buttons with clear visual action
+                  icons for optimal user feedback.
+                </p>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- SECTION 5: GLOBAL CONTACT FORM -->
+        <section
+          id="contact-section"
+          class="content-card"
+          aria-labelledby="heading-contact"
+        >
+          <span class="badge-chip"
+            ><i class="fa-solid fa-envelope" aria-hidden="true"></i> Global Menu
+            Integration</span
+          >
+          <h2 id="heading-contact">Interactive Global Contact Form</h2>
+          <p class="lead-text">
+            Buttons paired with functional icons (<code>fa-paper-plane</code>)
+            instantly communicate action context to users.
+          </p>
+
+          <form class="contact-form" id="contactForm">
+            <div class="form-row-2">
+              <div class="field-box">
+                <label for="userName">Your Name</label>
+                <input
+                  type="text"
+                  id="userName"
+                  name="userName"
+                  placeholder="John Doe"
+                  required
+                />
+              </div>
+
+              <div class="field-box">
+                <label for="userEmail">Email Address</label>
+                <input
+                  type="email"
+                  id="userEmail"
+                  name="userEmail"
+                  placeholder="john@example.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-box">
+              <label for="userMessage">Message</label>
+              <textarea
+                id="userMessage"
+                name="userMessage"
+                placeholder="Write your message here..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-bottom">
+              <div
+                class="toast-banner"
+                id="toastBanner"
+                role="status"
+                aria-live="polite"
+              >
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                <span
+                  >Message sent! Thank you for contacting Web Design
+                  Standards.</span
+                >
+              </div>
+
+              <button type="submit" class="btn-submit" aria-label="Send Email">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                <span>Send Email</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- 3. GLOBAL FOOTER -->
+    <footer>
+      <div class="footer-inner">
+        <div>
+          <strong style="color: #ffffff"
+            >&copy;2026 Web Design Standards.</strong
+          >
+          Global Menu &amp; Copyright Information — Ready for Production.
+        </div>
+        <ul class="footer-links">
+          <li><a href="#top">Home</a></li>
+          <li><a href="#blueprint">Blueprint</a></li>
+          <li><a href="#article-1">Articles</a></li>
+          <li><a href="#article-2">Gallery</a></li>
+          <li><a href="#contact-section">Contact Form</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT -->
+    <script>
+      // 1. Dark / Light Theme Toggle
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const htmlEl = document.documentElement;
+
+      themeToggle.addEventListener('click', () => {
+        const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+        htmlEl.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        themeIcon.className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+      });
+
+      // 2. Scroll Spy & Reading Progress Indicator for Aside Navigation
+      const sections = document.querySelectorAll('main section[id], main article[id]');
+      const navLinks = document.querySelectorAll('.aside-nav a');
+      const progressPill = document.getElementById('readProgress');
+
+      window.addEventListener('scroll', () => {
+        // Calculate reading percentage
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
+        progressPill.textContent = ${percent}% Read;
+
+        // Highlight active section in Aside
+        let currentId = '';
+        sections.forEach(sec => {
+          const top = sec.offsetTop - 160;
+          if (scrollTop >= top) {
+            currentId = sec.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === #${currentId}) {
+            link.classList.add('active');
+          }
+        });
+      });
+
+      // 3. 14-Day Live Countdown Timer
+      const targetDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      setInterval(() => {
+        const diff = targetDate - new Date();
+        if (diff <= 0) return;
+        document.getElementById('days').textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+        document.getElementById('hours').textContent = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+        document.getElementById('mins').textContent = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
+        document.getElementById('secs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }, 1000);
+
+      // 4. Contact Form Interactive Submission
+      document.getElementById('contactForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const toast = document.getElementById('toastBanner');
+        toast.style.display = 'inline-flex';
+        this.reset();
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 4500);
+      });
+    </script>
+  </body>
+</html>
